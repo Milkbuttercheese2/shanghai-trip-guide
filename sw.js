@@ -1,4 +1,4 @@
-const VER = '20261205143124';
+const VER = '20261205144628';
 const SHELL = 'shg-shell-' + VER, IMG = 'shg-img-v1', AUDC = 'shg-aud-v1', EXT = 'shg-ext-v1', TILES = 'shg-tile-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -22,6 +22,11 @@ self.addEventListener('fetch', e => {
       return;
     }
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req)));
+    return;
+  }
+  if (url.hostname === 'tiles.openfreemap.org') { // vector map: tiles/fonts/icons kept for offline; the tile index is refreshed when online
+    if (url.pathname === '/planet') { e.respondWith(timeout(fetch(req), 4000).then(r => { const c = r.clone(); caches.open(TILES).then(ca => ca.put(req, c)); return r; }).catch(() => caches.match(req))); return; }
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(TILES).then(ca => ca.put(req, c)); } return r; })));
     return;
   }
   if (/\.is\.autonavi\.com$/.test(url.hostname)) { // map tiles: keep what was viewed so the map works offline
