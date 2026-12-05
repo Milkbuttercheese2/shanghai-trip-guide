@@ -1,5 +1,5 @@
-const VER = '20261205141037';
-const SHELL = 'shg-shell-' + VER, IMG = 'shg-img-v1', AUDC = 'shg-aud-v1', EXT = 'shg-ext-v1';
+const VER = '20261205142322';
+const SHELL = 'shg-shell-' + VER, IMG = 'shg-img-v1', AUDC = 'shg-aud-v1', EXT = 'shg-ext-v1', TILES = 'shg-tile-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('shg-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -22,6 +22,10 @@ self.addEventListener('fetch', e => {
       return;
     }
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(hit => hit || fetch(req)));
+    return;
+  }
+  if (/\.is\.autonavi\.com$/.test(url.hostname)) { // map tiles: keep what was viewed so the map works offline
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { const c = r.clone(); caches.open(TILES).then(ca => ca.put(req, c)); return r; })));
     return;
   }
   if (/jsdelivr\.net$/.test(url.hostname)) {
