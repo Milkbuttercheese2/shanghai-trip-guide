@@ -1,4 +1,4 @@
-const VER = '20261207103907';
+const VER = '20261207120252';
 const SHELL = 'shg-shell-' + VER, IMG = 'shg-img-v1', AUDC = 'shg-aud-v1', EXT = 'shg-ext-v1', TILES = 'shg-tile-v1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
